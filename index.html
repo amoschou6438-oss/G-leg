@@ -2259,12 +2259,12 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px;padding:12px;background:linear-gradient(135deg,#fdf8ed,#f5ead8);border-radius:6px;border:1px solid var(--border)">
           <div style="display:flex;align-items:center;gap:8px">
             <label style="font-size:13px;color:var(--ink2);font-weight:700">製作鍋數：</label>
-            <input type="number" id="sauce_pots" class="input-number-big" value="11" min="1" oninput="soloRecalc()">
+            <input type="number" id="sauce_pots" class="input-number-big" value="26" min="1" oninput="soloRecalc()">
             <span style="font-size:13px;color:var(--ink3)">鍋</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
             <label style="font-size:13px;color:var(--ink2);font-weight:700">製作次數：</label>
-            <input type="number" id="sauce_times" class="input-number-big" value="1" min="1" oninput="soloRecalc()">
+            <input type="number" id="sauce_times" class="input-number-big" value="2" min="1" oninput="soloRecalc()">
             <span style="font-size:13px;color:var(--ink3)">次</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
@@ -2366,7 +2366,7 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
 
         <div class="calc-bar">
           <span style="font-size:13px;color:var(--ink3)">製作鍋數：</span>
-          <input type="number" id="gleg_pots" class="input-number-big" value="11" min="0" oninput="recalcGlegDebounced()">
+          <input type="number" id="gleg_pots" class="input-number-big" value="26" min="0" oninput="recalcGlegDebounced()">
           <span style="font-size:13px;color:var(--ink3)">鍋</span>
         </div>
       </div>
@@ -22517,7 +22517,7 @@ function debugFixNow() {
     var blk=document.getElementById('daily-gleg-block');
     var sauce=document.getElementById('gleg-sauce-recipe'); sauce=sauce&&sauce.closest('.card');
     if(blk&&sauce&&sauce.parentNode) sauce.parentNode.insertBefore(blk, sauce.nextSibling);
-    try{ var o=JSON.parse(localStorage.getItem(KEY)||'{}'); ids.forEach(function(i){ if(o[i]!==undefined&&o[i]!=='') document.getElementById(i).value=o[i]; }); }catch(e){}
+    try{ var o=JSON.parse(localStorage.getItem(KEY)||'{}'); ids.forEach(function(i){ if(i!=='sauce_pots'&&i!=='sauce_times'&&o[i]!==undefined&&o[i]!=='') document.getElementById(i).value=o[i]; }); }catch(e){}
     soloRecalc();
   }
   if(document.readyState==='complete') setTimeout(go,300); else window.addEventListener('load',function(){setTimeout(go,300)});
