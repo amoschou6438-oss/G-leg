@@ -17300,6 +17300,10 @@ function nwInvCkSyncAll() {
   });
   // ── 同步完成後，儲存並重新計算下週數量 ──
   if (typeof saveNwInputs === 'function') saveNwInputs();
+  // 只有輸入值有變動才重算，避免 recalcAll 與此處互相觸發、畫面不停重繪
+  var sig = Array.prototype.map.call(document.querySelectorAll('input,select'), function(el){ return el.type==='checkbox'||el.type==='radio' ? el.checked : el.value; }).join('|');
+  if (sig === window._nwSyncSig) return;
+  window._nwSyncSig = sig;
   if (typeof window.nwRecalcDebounced === 'function') window.nwRecalcDebounced();
 }
 function updateLineOrderBtnState() {
