@@ -22504,7 +22504,7 @@ function debugFixNow() {
         +'.solo-nav{display:block;width:100%;padding:12px;border:0;border-radius:12px;background:#6b5420;color:#fff3c4;font-size:16px;font-weight:700;cursor:pointer;font-family:"Noto Sans TC",sans-serif}';
       document.head.appendChild(st);
       if(sauce) sauce.id='solo-sauce-card';
-      function view(v){ ['home','input','sauce','powder'].forEach(function(n){ page.classList.toggle('solo-'+n,v===n); }); window.scrollTo(0,0); }
+      function view(v){ ['home','input','sauce','powder'].forEach(function(n){ page.classList.toggle('solo-'+n,v===n); }); var br=document.getElementById('solo-bar'); if(br){ br.style.display=v==='home'?'none':'flex'; br.querySelectorAll('.bar-btn').forEach(function(t){ t.classList.toggle('on',t.getAttribute('data-v')===v); }); } window.scrollTo(0,0); }
       function nav(text,v){ var b=document.createElement('button'); b.type='button'; b.className='solo-nav'; b.textContent=text; b.onclick=function(){ if(v!=='home'&&v!=='input') soloRecalc(); view(v); }; return b; }
       var form=document.createElement('div'); form.id='make-form';
       form.innerHTML='<div class="mf-title">Nhập dữ liệu sản xuất<br>（製作資料輸入）</div>';
@@ -22514,8 +22514,13 @@ function debugFixNow() {
       row.appendChild(card('01','📝','Nhập dữ liệu sản xuất','（製作資料輸入）','input'));
       row.appendChild(card('02','🍶','Gia vị sốt đùi gà chay','（G腿醬調味料）','sauce'));
       row.appendChild(card('03','🍗','Lượng bột áo, bột nhúng lần này','（本次G腿沾粉、粉漿用量）','powder'));
-      var back=nav('← 回主頁','home'); back.style.marginBottom='12px';
-      page.insertBefore(back, row.nextSibling);
+      var bar=document.createElement('div'); bar.id='solo-bar';
+      [['home','🏭','Trang chính','主頁'],['sauce','🍶','Sốt','醬料'],['powder','🍗','Bột','拌粉']].forEach(function(x){
+        var t=nav('',x[0]); t.className='bar-btn'; t.setAttribute('data-v',x[0]);
+        t.innerHTML='<span class="bar-icon">'+x[1]+'</span><span>'+x[2]+'</span><span>'+x[3]+'</span>';
+        bar.appendChild(t);
+      });
+      document.body.appendChild(bar);
       view('home');
     }
     // 不夠粉配比卡片隱藏
@@ -22615,6 +22620,10 @@ if(document.readyState==='complete') setTimeout(start,600); else window.addEvent
 #dpage-gleg.solo-input>#solo-input-row{display:flex!important}
 #dpage-gleg.solo-input>:not(#solo-input-row):not(.solo-nav){display:none!important}
 div.header-logo{font-size:16px!important;letter-spacing:0!important;line-height:1.4!important}
+#solo-bar{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:none;justify-content:center;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#fbf8ee;border-top:1px solid #e6d9ae}
+.bar-btn{flex:1;max-width:130px;display:flex;flex-direction:column;align-items:center;padding:8px 4px;border:1.5px solid #35504a;border-radius:14px;background:#213532;color:#f1e9d6;font-size:12px;font-weight:700;line-height:1.35;cursor:pointer;font-family:"Noto Sans TC",sans-serif}
+.bar-btn .bar-icon{font-size:28px;line-height:1.2}
+.bar-btn.on{border-color:#c9a862;background:#c9a862;color:#1b2927}
 </style>
 </body>
 </html>
