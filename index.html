@@ -22504,10 +22504,16 @@ function debugFixNow() {
         +'.solo-nav{display:block;width:100%;padding:12px;border:0;border-radius:12px;background:#6b5420;color:#fff3c4;font-size:16px;font-weight:700;cursor:pointer;font-family:"Noto Sans TC",sans-serif}';
       document.head.appendChild(st);
       if(sauce) sauce.id='solo-sauce-card';
-      function view(v){ ['home','sauce','powder'].forEach(function(n){ page.classList.toggle('solo-'+n,v===n); }); window.scrollTo(0,0); }
-      function nav(text,v){ var b=document.createElement('button'); b.type='button'; b.className='solo-nav'; b.textContent=text; b.onclick=function(){ if(v!=='home') soloRecalc(); view(v); }; return b; }
-      row.appendChild(nav('🍶 G腿醬調味料','sauce'));
-      row.appendChild(nav('🍗 本次G腿沾粉、粉漿用量','powder'));
+      function view(v){ ['home','input','sauce','powder'].forEach(function(n){ page.classList.toggle('solo-'+n,v===n); }); window.scrollTo(0,0); }
+      function nav(text,v){ var b=document.createElement('button'); b.type='button'; b.className='solo-nav'; b.textContent=text; b.onclick=function(){ if(v!=='home'&&v!=='input') soloRecalc(); view(v); }; return b; }
+      var form=document.createElement('div'); form.id='make-form';
+      form.innerHTML='<div class="mf-title">Nhập dữ liệu sản xuất<br>（製作資料輸入）</div>';
+      ['sauce_pots','sauce_times','q_gleg_powder_left','spicy_pots'].forEach(function(id){ var el=document.getElementById(id); if(el){ el.parentNode.classList.add('mf-row'); form.appendChild(el.parentNode); } });
+      row.insertBefore(form,row.firstChild);
+      function card(no,icon,title,sub,v){ var b=nav('',v); b.className='menu-card'; b.innerHTML='<span class="mc-no">'+no+'</span><span class="mc-icon">'+icon+'</span><span class="mc-body"><span class="mc-pill">'+title+'</span><span class="mc-sub">'+sub+'</span></span>'; return b; }
+      row.appendChild(card('01','📝','Nhập dữ liệu sản xuất','（製作資料輸入）','input'));
+      row.appendChild(card('02','🍶','Gia vị sốt đùi gà chay','（G腿醬調味料）','sauce'));
+      row.appendChild(card('03','🍗','Lượng bột áo, bột nhúng lần này','（本次G腿沾粉、粉漿用量）','powder'));
       var back=nav('← 回主頁','home'); back.style.marginBottom='12px';
       page.insertBefore(back, row.nextSibling);
       view('home');
@@ -22555,5 +22561,60 @@ if(document.readyState==='complete') setTimeout(start,600); else window.addEvent
 })();
 </script>
 <style id="bottom-space">body{padding-bottom:calc(50vh + env(safe-area-inset-bottom,0px))!important}</style>
+<script id="paren-break">
+// 越南文（中文）：中文括號部分換到下一行
+(function(){
+  var re=/[（(](?=[^（()）]*[一-鿿])/;
+  var skip='script,style,textarea,select,option,title,svg,.paren-br';
+  function fix(n){
+    var p=n.parentElement, t=n.nodeValue, m=re.exec(t);
+    if(!p||!m||p.closest(skip)) return;
+    var head=t.slice(0,m.index), prev=n.previousSibling;
+    if(!/[A-Za-zÀ-ỹ]/.test(head) && !(prev && /[A-Za-zÀ-ỹ]/.test(prev.textContent))) return;
+    var w=document.createElement('span'); w.className='paren-br';
+    w.append(head.replace(/\s+$/,''), document.createElement('br'), t.slice(m.index));
+    n.replaceWith(w);
+  }
+  function walk(r){
+    if(r.nodeType===3) return fix(r);
+    var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT), a=[], n;
+    while((n=w.nextNode())) a.push(n);
+    a.forEach(fix);
+  }
+  function start(){
+    walk(document.body);
+    new MutationObserver(function(l){
+      l.forEach(function(m){
+        if(m.type==='characterData') fix(m.target);
+        else m.addedNodes.forEach(function(x){ if(x.isConnected) walk(x); });
+      });
+    }).observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
+<style id="menu-card-style">
+.menu-card{display:flex;align-items:center;gap:10px;width:100%;padding:14px 12px;background:#213532;border:1.5px solid #35504a;border-radius:14px;color:#f1e9d6;text-align:left;cursor:pointer;font-family:"Noto Sans TC",sans-serif}
+.menu-card .mc-no{font-size:32px;font-weight:800;line-height:1}
+.menu-card .mc-icon{font-size:30px;padding-right:10px;border-right:1px solid #43605a;line-height:1.6}
+.menu-card .mc-body{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.menu-card .mc-pill{padding:6px 12px;border-radius:999px;border:1px solid #6d6a45;background:#35443a;font-size:14px;font-weight:700;line-height:1.35}
+.menu-card .mc-pill::before{content:"●";color:#c9a862;margin-right:6px}
+.menu-card .mc-sub{font-size:13px;font-weight:700;color:#93a8a2}
+.menu-card:first-of-type{border:2px solid #c9a862}
+.menu-card:first-of-type .mc-no{color:#c9a862}
+.menu-card:first-of-type .mc-pill{background:#c9a862;border-color:#c9a862;color:#1b2927}
+.menu-card:first-of-type .mc-pill::before{color:#1b2927}
+</style>
+<style id="make-form-style">
+#make-form{width:100%;box-sizing:border-box;background:#fffdf6;border:1.5px solid #e4d8b0;border-radius:14px;overflow:hidden}
+#make-form .mf-title{background:#6b5420;color:#fff3c4;text-align:center;font-size:15px;font-weight:700;line-height:1.5;padding:8px}
+#make-form .mf-row{display:grid!important;grid-template-columns:minmax(0,1fr) 100px 44px;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid #eee4c4}
+#make-form .mf-row input{width:100%!important;min-width:0!important;box-sizing:border-box;text-align:center;margin:0}
+#dpage-gleg.solo-home>#solo-input-row>:not(.menu-card),#dpage-gleg.solo-input>#solo-input-row>.menu-card{display:none!important}
+#dpage-gleg.solo-input>#solo-input-row{display:flex!important}
+#dpage-gleg.solo-input>:not(#solo-input-row):not(.solo-nav){display:none!important}
+div.header-logo{font-size:16px!important;letter-spacing:0!important;line-height:1.4!important}
+</style>
 </body>
 </html>
