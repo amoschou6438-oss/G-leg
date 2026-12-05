@@ -22511,11 +22511,11 @@ function debugFixNow() {
       function view(v){ ['home','input','sauce','powder'].forEach(function(n){ page.classList.toggle('solo-'+n,v===n); }); var br=document.getElementById('solo-bar'); if(br){ br.style.display=v==='home'?'none':'flex'; br.querySelectorAll('.bar-btn').forEach(function(t){ t.classList.toggle('on',t.getAttribute('data-v')===v); }); } window.scrollTo(0,0); }
       function nav(text,v){ var b=document.createElement('button'); b.type='button'; b.className='solo-nav'; b.textContent=text; b.onclick=function(){ if(v!=='home'&&v!=='input') soloRecalc(); view(v); }; return b; }
       var form=document.createElement('div'); form.id='make-form';
-      form.innerHTML='<div class="mf-title">Nhập dữ liệu sản xuất<br>（製作資料輸入）</div>';
+      form.innerHTML='<div class="mf-title">Nhập số nồi sản xuất<br>（輸入生產鍋數）</div>';
       ['sauce_pots','sauce_times','q_gleg_powder_left','spicy_pots'].forEach(function(id){ var el=document.getElementById(id); if(el){ el.parentNode.classList.add('mf-row'); form.appendChild(el.parentNode); } });
       row.insertBefore(form,row.firstChild);
       function card(no,icon,title,sub,v){ var b=nav('',v); b.className='menu-card'; b.innerHTML='<span class="mc-no">'+no+'</span><span class="mc-icon">'+icon+'</span><span class="mc-body"><span class="mc-pill">'+title+'</span><span class="mc-sub">'+sub+'</span></span>'; return b; }
-      row.appendChild(card('01','📝','Nhập dữ liệu sản xuất','（製作資料輸入）','input'));
+      row.appendChild(card('01','📝','Nhập số nồi sản xuất','（輸入生產鍋數）','input'));
       row.appendChild(card('02','🍶','Gia vị sốt đùi gà chay','（G腿醬調味料）','sauce'));
       row.appendChild(card('03','🍗','Lượng bột áo, bột nhúng lần này','（本次G腿沾粉、粉漿用量）','powder'));
       var bar=document.createElement('div'); bar.id='solo-bar';
