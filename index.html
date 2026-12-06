@@ -2252,9 +2252,9 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
         </div>
       </div>
 
-      <!-- G腿醬調味料：始終顯示，不受當日排程控制 -->
+      <!-- G腿醬斤兩：始終顯示，不受當日排程控制 -->
       <div class="card" style="margin-top:12px">
-        <div class="card-title">🍶 Gia vị làm sốt đùi gà chay<br>（G腿醬調味料）
+        <div class="card-title">🍶 Gia vị làm sốt đùi gà chay<br>（G腿醬斤兩）
           <span id="gleg-sauce-source-badge" style="font-size:11px;font-weight:400;margin-left:8px;color:var(--green)"></span>
         </div>
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px;padding:12px;background:linear-gradient(135deg,#fdf8ed,#f5ead8);border-radius:6px;border:1px solid var(--border)">
@@ -2282,7 +2282,7 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
       </div>
 
       <div id="daily-gleg-empty" style="display:none;text-align:center;padding:20px;color:var(--ink3);font-size:13px;background:linear-gradient(135deg,#fff3e0,#fffde7);border:1px solid var(--gold);border-radius:6px;margin-top:12px">
-        ℹ️ 當日工作排程無G腿，沾粉粉漿不顯示。G腿醬調味料已依生產數量輸入頁的G腿鍋數計算，請見上方。
+        ℹ️ 當日工作排程無G腿，沾粉粉漿不顯示。G腿醬斤兩已依生產數量輸入頁的G腿鍋數計算，請見上方。
       </div>
       <div class="card" style="margin-top:16px">
         <div class="card-title">不夠粉配比（依麵粉計算其他用量）</div>
@@ -2438,9 +2438,9 @@ window.zqARIn = function(id, v){ if (!window.zzIs(id)) return v; var n = parseFl
 
     <!-- === G腿子子頁: 手動計算醬料 === -->
     <div id="gleg-inner-sauce-manual" style="display:none">
-      <div class="notice">手動輸入鍋數，獨立計算G腿醬調味料，不受排程或生產數量輸入頁影響。</div>
+      <div class="notice">手動輸入鍋數，獨立計算G腿醬斤兩，不受排程或生產數量輸入頁影響。</div>
       <div class="card" style="margin-top:12px">
-        <div class="card-title">🧪 手動計算 G腿醬調味料</div>
+        <div class="card-title">🧪 手動計算 G腿醬斤兩</div>
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px;padding:12px;background:linear-gradient(135deg,#e8f5e9,#d4edda);border-radius:6px;border:1px solid #a8d5b5">
           <div style="display:flex;align-items:center;gap:8px">
             <label style="font-size:13px;color:var(--ink2);font-weight:700">生產鍋數：</label>
@@ -6967,7 +6967,7 @@ var glegSauceData = [
 ];
 
 function recalcGlegSauce() {
-  // G腿醬調味料：以彙總G腿總數（生產數量輸入頁的 q_gleg）按比例計算，始終顯示
+  // G腿醬斤兩：以彙總G腿總數（生產數量輸入頁的 q_gleg）按比例計算，始終顯示
   // G腿沾粉粉漿（daily-powder-chips）：以工作排程表當日G腿數值為主
   var todayKeyGS = (function() {
     var n = new Date(); var y=n.getFullYear(),m=n.getMonth()+1,d=n.getDate();
@@ -6987,7 +6987,7 @@ function recalcGlegSauce() {
   if (dailyGlegBlock) dailyGlegBlock.style.display = hasTodayGleg ? '' : 'none';
   if (dailyGlegEmpty) dailyGlegEmpty.style.display = hasTodayGleg ? 'none' : '';
 
-  // G腿醬調味料使用彙總總鍋數（q_gleg），不受當日排程限制
+  // G腿醬斤兩使用彙總總鍋數（q_gleg），不受當日排程限制
   var totalGlegPots = 0;
   schedGlegQty = 0;
   var mainPots  = parseFloat((document.getElementById('sauce_pots')||{}).value) || 1;
@@ -7053,7 +7053,7 @@ function recalcGlegSauce() {
   }
 }
 
-// ====== 手動計算G腿醬調味料 ======
+// ====== 手動計算G腿醬斤兩 ======
 function recalcManualSauce() {
   var pots  = parseFloat((document.getElementById('manual_sauce_pots') ||{}).value) || 1;
   var times = parseFloat((document.getElementById('manual_sauce_times')||{}).value) || 1;
@@ -22440,7 +22440,7 @@ function debugFixNow() {
 (function(){
   var KEY='gleg_solo_v1';
   var ids=['sauce_pots','sauce_times','q_gleg_powder_left','spicy_pots'];
-  // 辣味：每鍋辣粉 200 g，附加在 G腿醬調味料卡片
+  // 辣味：每鍋辣粉 200 g，附加在 G腿醬斤兩卡片
   function addSpicyChip(){
     var c=document.getElementById('gleg-sauce-recipe'); if(!c) return;
     var old=c.querySelector('[data-spicy-chip]'); if(old) old.remove();
@@ -22511,7 +22511,7 @@ function debugFixNow() {
         +'.solo-nav{display:block;width:100%;padding:12px;border:0;border-radius:12px;background:#6b5420;color:#fff3c4;font-size:16px;font-weight:700;cursor:pointer;font-family:"Noto Sans TC",sans-serif}';
       document.head.appendChild(st);
       if(sauce) sauce.id='solo-sauce-card';
-      function view(v){ ['home','input','sauce','powder'].forEach(function(n){ page.classList.toggle('solo-'+n,v===n); }); var br=document.getElementById('solo-bar'); if(br){ br.style.display=v==='home'?'none':'flex'; br.querySelectorAll('.bar-btn').forEach(function(t){ t.classList.toggle('on',t.getAttribute('data-v')===v); }); } window.scrollTo(0,0); }
+      function view(v){ ['home','input','sauce','powder','salt'].forEach(function(n){ page.classList.toggle('solo-'+n,v===n); }); var br=document.getElementById('solo-bar'); if(br){ br.style.display=v==='home'?'none':'flex'; br.querySelectorAll('.bar-btn').forEach(function(t){ t.classList.toggle('on',t.getAttribute('data-v')===v); }); } window.scrollTo(0,0); }
       function nav(text,v){ var b=document.createElement('button'); b.type='button'; b.className='solo-nav'; b.textContent=text; b.onclick=function(){ if(v!=='home'&&v!=='input') soloRecalc(); view(v); }; return b; }
       var form=document.createElement('div'); form.id='make-form';
       form.innerHTML='<div class="mf-title">Nhập số nồi sản xuất<br>（輸入生產鍋數）</div>';
@@ -22519,10 +22519,21 @@ function debugFixNow() {
       row.insertBefore(form,row.firstChild);
       function card(no,icon,title,sub,v){ var b=nav('',v); b.className='menu-card'; b.innerHTML='<span class="mc-no">'+no+'</span><span class="mc-icon">'+icon+'</span><span class="mc-body"><span class="mc-pill">'+title+'</span><span class="mc-sub">'+sub+'</span></span>'; return b; }
       row.appendChild(card('01','📝','Nhập số nồi sản xuất','（輸入生產鍋數）','input'));
-      row.appendChild(card('02','🍶','Gia vị làm sốt đùi gà chay','（G腿醬調味料）','sauce'));
+      row.appendChild(card('02','🍶','Gia vị làm sốt đùi gà chay','（G腿醬斤兩）','sauce'));
       row.appendChild(card('03','🍗','Trọng lượng bột áo, bột nhúng đùi gà chay','（G腿沾粉、粉漿斤兩）','powder'));
+      row.appendChild(card('04','🧂','Trọng lượng muối tiêu','（胡椒鹽斤兩）','salt'));
+      // 胡椒鹽固定配方
+      var salt=document.createElement('div'); salt.id='solo-salt-card';
+      salt.innerHTML='<div class="salt-title">🧂 Muối tiêu<br>（胡椒鹽）</div>'+[
+        ['Đường trắng Meiji','明治上白糖','600 g',''],
+        ['Bột tiêu','胡椒粉','7,000 g','11 gói + 400 g'],
+        ['Bột ngọt chay','鮮味多','3,500 g','3 gói + 500 g'],
+        ['Bột ngũ vị hương','五香粉','2,100 g','3 gói + 300 g'],
+        ['Muối','鹽','7,000 g','']
+      ].map(function(r){ return '<div class="salt-row"><div class="salt-name">'+r[0]+'<br>（'+r[1]+'）</div><div class="salt-val"><b>'+r[2]+'</b>'+(r[3]?'<span>'+r[3]+'</span>':'')+'</div></div>'; }).join('');
+      page.appendChild(salt);
       var bar=document.createElement('div'); bar.id='solo-bar';
-      [['home','🏭','Trang chính','主頁'],['sauce','🍶','Sốt','醬料'],['powder','🍗','Bột','拌粉']].forEach(function(x){
+      [['home','🏭','Trang chính','主頁'],['sauce','🍶','Sốt','醬料'],['powder','🍗','Bột','拌粉'],['salt','🧂','Muối tiêu','胡椒鹽']].forEach(function(x){
         var t=nav('',x[0]); t.className='bar-btn'; t.setAttribute('data-v',x[0]);
         t.innerHTML='<span class="bar-icon">'+x[1]+'</span><span>'+x[2]+'</span><span>'+x[3]+'</span>';
         bar.appendChild(t);
@@ -22547,7 +22558,7 @@ function debugFixNow() {
 </script>
 <script id="vi-zh">
 (function(){
-var D={"G腿醬 ＆ 沾粉粉漿": "Sốt đùi gà chay & bột áo, bột nhúng", "排程 ＆ 叫貨": "Lịch sản xuất & Đặt hàng", "生產數量輸入": "Nhập số lượng sản xuất", "各商品生產數量一覽表": "Bảng số lượng sản xuất từng sản phẩm", "乾貨需備總量": "Tổng đồ khô cần chuẩn bị", "餛飩、水餃、G腿生產斤兩": "Định lượng hoành thánh, sủi cảo, đùi gà chay", "G腿斤兩一覽表": "Bảng định lượng đùi gà chay", "粽子斤兩管理": "Quản lý định lượng bánh ú", "油飯斤兩管理": "Quản lý định lượng xôi dầu", "其他商品斤兩": "Định lượng sản phẩm khác", "生產鍋數：": "Số nồi sản xuất:", "鍋": "nồi", "生產次數：": "Số lần làm:", "次": "lần", "剩餘拌粉：": "Bột trộn còn lại:", "辣味：": "Vị cay:", "G腿醬調味料": "Gia vị làm sốt đùi gà chay", "G腿沾粉、粉漿斤兩": "Trọng lượng bột áo, bột nhúng đùi gà chay", "← 回主頁": "Về trang chính", "以工作排程表": "Ưu tiên theo lịch làm việc", "當日": "trong ngày", "的G腿數值為主；當日排程無G腿則不顯示。若當日排程無資料，則以生產數量輸入為準。": "(số đùi gà chay); nếu lịch hôm nay không có thì không hiển thị. Nếu lịch không có dữ liệu thì lấy theo số lượng đã nhập.", "G腿用粉 ＆ 醬調味料": "Bột và gia vị sốt đùi gà chay", "手動計算醬料": "Tính sốt thủ công", "G腿醬調味料（以1鍋為基準）": "Gia vị làm sốt đùi gà chay (tính cho 1 nồi)", "焢肉精": "Gia vị thịt kho chay", "素肉醬": "Sốt thịt chay", "香油": "Dầu mè thơm", "蠔油": "Dầu hào chay", "糖": "Đường cát", "鮮味多": "Bột ngọt chay", "胡椒粉": "Bột tiêu", "五香粉": "Bột ngũ vị hương", "水": "Nước", "鹽": "Muối", "※ G腿醬每盆重": "※ Mỗi chậu sốt nặng", "，備料時請依此計算盆數": ", khi chuẩn bị hãy tính số chậu theo mức này", "沾粉": "Bột áo", "粉漿": "Bột nhúng", "其他": "Khác", "麵粉": "Bột mì", "玉米粉": "Bột bắp", "起司脆酥粉": "Bột chiên giòn vị phô mai", "酥脆粉WD-L006": "Bột chiên giòn WD-L006", "麵粉(kg)": "Bột mì (kg)", "玉米粉(kg)": "Bột bắp (kg)", "起司脆酥粉(g)": "Bột chiên giòn vị phô mai (g)", "酥脆粉WD-L006(g)": "Bột chiên giòn WD-L006 (g)", "麵粉（kg）": "Bột mì (kg)", "玉米粉（kg）": "Bột bắp (kg)", "起司脆酥粉（g）": "Bột chiên giòn vị phô mai (g)", "酥脆粉WD-L006（g）": "Bột chiên giòn WD-L006 (g)", "麵粉（g）": "Bột mì (g)", "玉米粉（g）": "Bột bắp (g)", "總重（g）": "Tổng trọng lượng (g)", "沾粉總重(g)": "Tổng bột áo (g)", "粉漿總重(g)": "Tổng bột nhúng (g)", "粉漿水(kg)": "Nước bột nhúng (kg)", "黏皮粉(kg)": "Bột dính (kg)", "粉漿水": "Nước bột nhúng", "黏皮粉": "Bột dính", "★ 沾粉＋粉漿 總重": "★ Tổng bột áo + bột nhúng", "沾粉＋粉漿 總重(g)": "Tổng bột áo + bột nhúng (g)", "當日工作排程無G腿，沾粉粉漿不顯示。G腿醬調味料已依生產數量輸入頁的G腿鍋數計算，請見上方。": "Lịch hôm nay không có đùi gà chay nên không hiển thị bột. Gia vị sốt được tính theo số nồi đã nhập, xem phía trên.", "不夠粉配比（依麵粉計算其他用量）": "Tỷ lệ khi thiếu bột (tính theo bột mì)", "輸入實際可用的麵粉量，其他粉類依原始比例（麵粉21：玉米粉7：起司脆酥粉1：酥脆粉WD-L006 0.5）自動換算": "Nhập lượng bột mì hiện có, các bột khác tự tính theo tỷ lệ gốc (bột mì 21 : bột bắp 7 : bột giòn phô mai 1 : WD-L006 0,5)", "麵粉量（kg）：": "Lượng bột mì (kg):", "粉類": "Loại bột", "用量（g）": "Lượng dùng (g)", "換算（斤兩）": "Quy đổi (cân, lạng Đài)", "合計": "Cộng", "G腿配方": "Công thức đùi gà chay", "食材": "Nguyên liệu", "1鍋基準": "Định mức 1 nồi", "單位": "Đơn vị", "本次需求": "Cần lần này", "調味料(斤) / 單位 / 換算": "Gia vị (cân) / đơn vị / quy đổi", "杏鮑菇": "Nấm đùi gà", "兩": "lạng", "乾肉片": "Lát thịt chay khô", "小麥漿": "Bột mì căn lỏng", "豆皮捲": "Cuộn tàu hũ ky", "包": "gói", "沾粉 / 粉漿用量參考": "Tham khảo lượng bột áo / bột nhúng", "原始斤兩": "Định lượng gốc", "新12鍋沾粉": "Bột áo 12 nồi (mới)", "1鍋沾粉": "Bột áo 1 nồi", "新12鍋漿粉": "Bột nhúng 12 nồi (mới)", "1鍋粉漿": "Bột nhúng 1 nồi", "剩餘粉斤兩": "Lượng bột còn lại", "粉的斤兩常常會因為生產方式的不同而變動": "Lượng bột thường thay đổi theo cách làm", "手動輸入鍋數，獨立計算G腿醬調味料，不受排程或生產數量輸入頁影響。": "Nhập số nồi để tính riêng gia vị sốt, không phụ thuộc lịch hay trang nhập số lượng.", "手動計算 G腿醬調味料": "Tính thủ công gia vị sốt đùi gà chay"};
+var D={"G腿醬 ＆ 沾粉粉漿": "Sốt đùi gà chay & bột áo, bột nhúng", "排程 ＆ 叫貨": "Lịch sản xuất & Đặt hàng", "生產數量輸入": "Nhập số lượng sản xuất", "各商品生產數量一覽表": "Bảng số lượng sản xuất từng sản phẩm", "乾貨需備總量": "Tổng đồ khô cần chuẩn bị", "餛飩、水餃、G腿生產斤兩": "Định lượng hoành thánh, sủi cảo, đùi gà chay", "G腿斤兩一覽表": "Bảng định lượng đùi gà chay", "粽子斤兩管理": "Quản lý định lượng bánh ú", "油飯斤兩管理": "Quản lý định lượng xôi dầu", "其他商品斤兩": "Định lượng sản phẩm khác", "生產鍋數：": "Số nồi sản xuất:", "鍋": "nồi", "生產次數：": "Số lần làm:", "次": "lần", "剩餘拌粉：": "Bột trộn còn lại:", "辣味：": "Vị cay:", "G腿醬斤兩": "Gia vị làm sốt đùi gà chay", "G腿沾粉、粉漿斤兩": "Trọng lượng bột áo, bột nhúng đùi gà chay", "← 回主頁": "Về trang chính", "以工作排程表": "Ưu tiên theo lịch làm việc", "當日": "trong ngày", "的G腿數值為主；當日排程無G腿則不顯示。若當日排程無資料，則以生產數量輸入為準。": "(số đùi gà chay); nếu lịch hôm nay không có thì không hiển thị. Nếu lịch không có dữ liệu thì lấy theo số lượng đã nhập.", "G腿用粉 ＆ 醬調味料": "Bột và gia vị sốt đùi gà chay", "手動計算醬料": "Tính sốt thủ công", "G腿醬斤兩（以1鍋為基準）": "Gia vị làm sốt đùi gà chay (tính cho 1 nồi)", "焢肉精": "Gia vị thịt kho chay", "素肉醬": "Sốt thịt chay", "香油": "Dầu mè thơm", "蠔油": "Dầu hào chay", "糖": "Đường cát", "鮮味多": "Bột ngọt chay", "胡椒粉": "Bột tiêu", "五香粉": "Bột ngũ vị hương", "水": "Nước", "鹽": "Muối", "※ G腿醬每盆重": "※ Mỗi chậu sốt nặng", "，備料時請依此計算盆數": ", khi chuẩn bị hãy tính số chậu theo mức này", "沾粉": "Bột áo", "粉漿": "Bột nhúng", "其他": "Khác", "麵粉": "Bột mì", "玉米粉": "Bột bắp", "起司脆酥粉": "Bột chiên giòn vị phô mai", "酥脆粉WD-L006": "Bột chiên giòn WD-L006", "麵粉(kg)": "Bột mì (kg)", "玉米粉(kg)": "Bột bắp (kg)", "起司脆酥粉(g)": "Bột chiên giòn vị phô mai (g)", "酥脆粉WD-L006(g)": "Bột chiên giòn WD-L006 (g)", "麵粉（kg）": "Bột mì (kg)", "玉米粉（kg）": "Bột bắp (kg)", "起司脆酥粉（g）": "Bột chiên giòn vị phô mai (g)", "酥脆粉WD-L006（g）": "Bột chiên giòn WD-L006 (g)", "麵粉（g）": "Bột mì (g)", "玉米粉（g）": "Bột bắp (g)", "總重（g）": "Tổng trọng lượng (g)", "沾粉總重(g)": "Tổng bột áo (g)", "粉漿總重(g)": "Tổng bột nhúng (g)", "粉漿水(kg)": "Nước bột nhúng (kg)", "黏皮粉(kg)": "Bột dính (kg)", "粉漿水": "Nước bột nhúng", "黏皮粉": "Bột dính", "★ 沾粉＋粉漿 總重": "★ Tổng bột áo + bột nhúng", "沾粉＋粉漿 總重(g)": "Tổng bột áo + bột nhúng (g)", "當日工作排程無G腿，沾粉粉漿不顯示。G腿醬斤兩已依生產數量輸入頁的G腿鍋數計算，請見上方。": "Lịch hôm nay không có đùi gà chay nên không hiển thị bột. Gia vị sốt được tính theo số nồi đã nhập, xem phía trên.", "不夠粉配比（依麵粉計算其他用量）": "Tỷ lệ khi thiếu bột (tính theo bột mì)", "輸入實際可用的麵粉量，其他粉類依原始比例（麵粉21：玉米粉7：起司脆酥粉1：酥脆粉WD-L006 0.5）自動換算": "Nhập lượng bột mì hiện có, các bột khác tự tính theo tỷ lệ gốc (bột mì 21 : bột bắp 7 : bột giòn phô mai 1 : WD-L006 0,5)", "麵粉量（kg）：": "Lượng bột mì (kg):", "粉類": "Loại bột", "用量（g）": "Lượng dùng (g)", "換算（斤兩）": "Quy đổi (cân, lạng Đài)", "合計": "Cộng", "G腿配方": "Công thức đùi gà chay", "食材": "Nguyên liệu", "1鍋基準": "Định mức 1 nồi", "單位": "Đơn vị", "本次需求": "Cần lần này", "調味料(斤) / 單位 / 換算": "Gia vị (cân) / đơn vị / quy đổi", "杏鮑菇": "Nấm đùi gà", "兩": "lạng", "乾肉片": "Lát thịt chay khô", "小麥漿": "Bột mì căn lỏng", "豆皮捲": "Cuộn tàu hũ ky", "包": "gói", "沾粉 / 粉漿用量參考": "Tham khảo lượng bột áo / bột nhúng", "原始斤兩": "Định lượng gốc", "新12鍋沾粉": "Bột áo 12 nồi (mới)", "1鍋沾粉": "Bột áo 1 nồi", "新12鍋漿粉": "Bột nhúng 12 nồi (mới)", "1鍋粉漿": "Bột nhúng 1 nồi", "剩餘粉斤兩": "Lượng bột còn lại", "粉的斤兩常常會因為生產方式的不同而變動": "Lượng bột thường thay đổi theo cách làm", "手動輸入鍋數，獨立計算G腿醬斤兩，不受排程或生產數量輸入頁影響。": "Nhập số nồi để tính riêng gia vị sốt, không phụ thuộc lịch hay trang nhập số lượng.", "手動計算 G腿醬斤兩": "Tính thủ công gia vị sốt đùi gà chay"};
 var P=/^([^\u4e00-\u9fff※★←A-Za-z0-9(（，]*)([\s\S]*)$/;
 function one(n){
   var e=n.parentElement; if(!e||/^(SCRIPT|STYLE|TEXTAREA)$/.test(e.tagName)||n.__vi===n.nodeValue) return;
@@ -22715,5 +22726,16 @@ div.header-logo{font-size:16px!important;letter-spacing:0!important;line-height:
   if(document.readyState==='complete') later(); else window.addEventListener('load',later);
 })();
 </script>
+<style id="salt-style">
+#dpage-gleg:not(.solo-salt)>#solo-salt-card,#dpage-gleg.solo-salt>:not(#solo-salt-card){display:none!important}
+#solo-salt-card{background:#fff;border-radius:18px;padding:18px 14px;box-shadow:0 6px 18px rgba(60,45,10,.12)}
+#solo-salt-card .salt-title{background:#6b5420;color:#fff3c4;border-radius:999px;padding:10px 16px;margin-bottom:14px;font-weight:700;text-align:center;line-height:1.5}
+#solo-salt-card .salt-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;padding:10px 14px;background:#f9f1d8;border:2px solid #6b5420;border-radius:14px}
+#solo-salt-card .salt-name{font-weight:700;color:#4a3a12;line-height:1.5}
+#solo-salt-card .salt-val{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}
+#solo-salt-card .salt-val b{font-size:22px;color:#1f5d2e}
+#solo-salt-card .salt-val span{font-size:13px;color:#6b5420}
+@media (max-width:430px){#solo-bar{gap:6px!important}}
+</style>
 </body>
 </html>
