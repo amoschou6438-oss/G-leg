@@ -22788,5 +22788,25 @@ html #dpage-gleg.solo-input>#solo-head,html #dpage-gleg.solo-sauce>#solo-head,ht
 #solo-head.head-gold .mc-pill::before{color:#1b2927}
 #make-form .mf-title,#dpage-gleg.solo-sauce #solo-sauce-card>.card-title,#dpage-gleg.solo-powder #daily-gleg-block .card-title,#solo-salt-card .salt-title{display:none!important}
 </style>
+<script id="no-fold-gleg">
+// G腿頁面不需要右上角收合按鈕：移除按鈕，並確保內容一律展開
+(function(){
+  function clean(){
+    var page=document.getElementById('dpage-gleg'); if(!page) return;
+    page.querySelectorAll('.sm-fold-btn').forEach(function(b){ b.remove(); });
+    page.querySelectorAll('.sm-collapsed').forEach(function(b){ b.classList.remove('sm-collapsed'); });
+  }
+  function start(){
+    clean();
+    var page=document.getElementById('dpage-gleg'); if(!page) return;
+    new MutationObserver(clean).observe(page,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  }
+  if(document.readyState==='complete') setTimeout(start,1000); else window.addEventListener('load',function(){ setTimeout(start,1000); });
+})();
+</script>
+<style id="no-fold-gleg-style">
+#dpage-gleg .sm-fold-btn{display:none!important}
+#dpage-gleg .sm-fold-head{padding-right:0!important}
+</style>
 </body>
 </html>
