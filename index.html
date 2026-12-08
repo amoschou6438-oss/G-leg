@@ -22818,5 +22818,86 @@ html #dpage-gleg.solo-input>#solo-head,html #dpage-gleg.solo-sauce>#solo-head,ht
 #dpage-gleg .sm-fold-btn{display:none!important}
 #dpage-gleg .sm-fold-head{padding-right:0!important}
 </style>
+
+<script>
+/* ===== 通用輸入保存層：所有手動輸入的數字／文字／選項，關閉後重開自動還原 ===== */
+(function(){
+  var KEY='autoin_v1', store={}, touched={}, ready=false, restoring=false;
+  try{ store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ store={}; }
+  function skipId(id){
+    if(!id || /['"+\s]/.test(id)) return true;
+    if(/^(sched-|ar-|zsdm-|clear-order|actual-|suppl-|home-line-report|home-daily-weight)/.test(id)) return true;
+    try{
+      if(window.INPUT_IDS && INPUT_IDS.indexOf(id)>=0) return true;     // 已有既定保存機制
+      if(window.NW_INPUT_IDS && NW_INPUT_IDS.indexOf(id)>=0) return true;
+    }catch(e){}
+    return false;
+  }
+  function ok(el){
+    if(!el||!el.tagName) return false;
+    var t=el.tagName, ty=(el.type||'').toLowerCase();
+    if(t!=='INPUT'&&t!=='SELECT'&&t!=='TEXTAREA') return false;
+    if(['file','button','submit','reset','password','radio','date','hidden','image'].indexOf(ty)>=0) return false;
+    if(el.readOnly||el.disabled) return false;
+    return !skipId(el.id);
+  }
+  function val(el){ return (el.type==='checkbox') ? !!el.checked : el.value; }
+  function persist(){ try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){} }
+  function onUser(e){
+    if(restoring||!e.isTrusted) return;
+    var el=e.target; if(!ok(el)) return;
+    touched[el.id]=1; store[el.id]=val(el); persist();
+  }
+  document.addEventListener('input',onUser,true);
+  document.addEventListener('change',onUser,true);
+
+  function restoreEl(el){
+    if(!ok(el)||!(el.id in store)||touched[el.id]) return;
+    var v=store[el.id];
+    if(el.type==='checkbox'){ if(el.checked===!!v) return; el.checked=!!v; }
+    else { if(el.value===String(v)) return;
+           if(el.tagName==='SELECT'){ var has=false; for(var i=0;i<el.options.length;i++) if(el.options[i].value===String(v)) has=true; if(!has) return; }
+           el.value=v; }
+    restoring=true;
+    try{
+      el.dispatchEvent(new Event('input',{bubbles:true}));
+      el.dispatchEvent(new Event('change',{bubbles:true}));
+    }catch(e){}
+    restoring=false;
+  }
+  function restoreAll(){
+    Object.keys(store).forEach(function(id){ restoreEl(document.getElementById(id)); });
+    ready=true;
+  }
+  // 動態產生的欄位出現時也還原
+  try{
+    new MutationObserver(function(ms){
+      if(!ready) return;
+      ms.forEach(function(m){ m.addedNodes.forEach(function(n){
+        if(n.nodeType!==1) return;
+        if(n.id) restoreEl(n);
+        if(n.querySelectorAll) n.querySelectorAll('input[id],select[id],textarea[id]').forEach(restoreEl);
+      }); });
+    }).observe(document.documentElement,{childList:true,subtree:true});
+  }catch(e){}
+
+  // 離開／切到背景時，同步目前畫面上的值（含程式清除的欄位）
+  function snapshot(){
+    if(!ready) return;
+    Object.keys(store).forEach(function(id){
+      var el=document.getElementById(id);
+      if(ok(el)) store[id]=val(el);
+    });
+    persist();
+  }
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') snapshot(); });
+  window.addEventListener('pagehide',snapshot);
+  window.addEventListener('beforeunload',snapshot);
+
+  // 等原有程式初始化完再還原；分幾次補上，避免被後來的初始化覆蓋
+  function go(){ restoreAll(); setTimeout(restoreAll,600); setTimeout(restoreAll,2000); setTimeout(restoreAll,4500); }
+  if(document.readyState==='complete') setTimeout(go,300); else window.addEventListener('load',function(){ setTimeout(go,300); });
+})();
+</script>
 </body>
 </html>
