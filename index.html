@@ -22494,7 +22494,7 @@ function debugFixNow() {
         } else { note.style.display=''; nb.style.display='none'; }
       }
       var sm=document.getElementById('spicy-summary');
-      if(sm) sm.textContent = (S>0 ? ('原味 '+(Math.round((T-S)*100)/100)+' 鍋　🌶️ 辣味 '+S+' 鍋（共 '+T+' 鍋）') : '') + (function(){ var a=parseFloat((document.getElementById('sauce_left_orig')||{}).value)||0, b=parseFloat((document.getElementById('sauce_left_spicy')||{}).value)||0; return (a>0||b>0) ? ('\n已扣除剩餘醬：原味 '+a+' 盆、辣味 '+b+' 盆') : ''; })(); sm.style.whiteSpace='pre-line';
+      if(sm) sm.textContent = (S>0 ? (function(){ var o=Math.round((T-S)*100)/100; return 'Vị thường '+o+' nồi　🌶️ Vị cay '+S+' nồi (tổng '+T+' nồi)\n（原味 '+o+' 鍋　🌶️ 辣味 '+S+' 鍋　共 '+T+' 鍋）'; })() : '') + (function(){ var a=parseFloat((document.getElementById('sauce_left_orig')||{}).value)||0, b=parseFloat((document.getElementById('sauce_left_spicy')||{}).value)||0; return (a>0||b>0) ? ((S>0?'\n':'')+'Đã trừ sốt còn lại: vị thường '+a+' chậu, vị cay '+b+' chậu\n（已扣除剩餘醬：原味 '+a+' 盆、辣味 '+b+' 盆）') : ''; })(); sm.style.whiteSpace='pre-line';
     }catch(e){}
   };
   function go(){
