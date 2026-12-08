@@ -7010,7 +7010,10 @@ function recalcGlegSauce() {
 
   var pots  = mainPots;
   var times = mainTimes;
-  var ratio = pots; // 生產鍋數 × G腿配方斤兩（不除以次數）
+  // 剩餘G腿醬（盆）：1盆＝1鍋量，從需要備料的鍋數中扣除
+  var leftOrig = Math.max(parseFloat((document.getElementById('sauce_left_orig')||{}).value) || 0, 0);
+  var leftSpicy = Math.max(parseFloat((document.getElementById('sauce_left_spicy')||{}).value) || 0, 0);
+  var ratio = Math.max(pots - leftOrig - leftSpicy, 0); // 生產鍋數 × G腿配方斤兩（扣除剩餘盆數，不除以次數）
   var c = document.getElementById('gleg-sauce-recipe');
   if (!c) return;
   // glegSauceData 對應 glegData 的 index 4~12
@@ -7018,8 +7021,9 @@ function recalcGlegSauce() {
   var totalLiangAll = 0;
   c.innerHTML = glegSauceData.map(function(item, i) {
     var totalLiang = Math.ceil(item.base * ratio);
-    if (item.unit === '兩') totalLiangAll += totalLiang;
-    else if (item.unit === '斤') totalLiangAll += totalLiang * 16;
+    var fullLiang = Math.ceil(item.base * pots); // 每盆重不受剩餘盆數影響
+    if (item.unit === '兩') totalLiangAll += fullLiang;
+    else if (item.unit === '斤') totalLiangAll += fullLiang * 16;
     var jinStr = liangDisplay(totalLiang);
     var saved = glegLoad(item.saveIdx != null ? item.saveIdx : SAUCE_GLEG_OFFSET + i);
     var w = parseFloat(saved.w);
@@ -10496,9 +10500,9 @@ function recalcOilySeasoning() {
         + unitHint + '</div>';
     }).join('');
 
-    // ── 辣椒粉（僅當本週有辣G腿時才顯示）：1鍋加200g，1包=1000g ──
+    // ── 辣椒粉（僅當本週有辣G腿時才顯示）：1鍋加200g，1包=300g ──
     var CHILI_G_PER_POT = 200;
-    var CHILI_PKG_G = 1000;
+    var CHILI_PKG_G = 300;
     var chiliTotalG = 0;
     var chiliLiangEquivalent = 0;
     if (effSpicyPots > 0) {
@@ -10512,7 +10516,7 @@ function recalcOilySeasoning() {
       chipsHtml += '<div style="background:#fff0e8;border:1px solid #e8a030;border-radius:8px;padding:8px 14px;text-align:center;min-width:86px">'
         + '<div style="font-size:11px;color:#7a6040;margin-bottom:3px;letter-spacing:0.5px">🌶️ 辣椒粉</div>'
         + '<div style="font-size:15px;font-weight:700;color:#c0392b;font-family:\'Noto Serif TC\',serif">' + chiliConvStr + '</div>'
-        + '<div style="font-size:9px;color:#b08040;margin-top:2px">辣G腿尚需 ' + effSpicyPots + ' 鍋×200g／預設1包1000g</div>'
+        + '<div style="font-size:9px;color:#b08040;margin-top:2px">辣G腿尚需 ' + effSpicyPots + ' 鍋×200g／1包300g</div>'
         + '</div>';
     }
 
@@ -22452,12 +22456,13 @@ function debugFixNow() {
     var old=c.querySelector('[data-spicy-chip]'); if(old) old.remove();
     var T=parseFloat((document.getElementById('sauce_pots')||{}).value)||0;
     var S=Math.min(Math.max(parseFloat((document.getElementById('spicy_pots')||{}).value)||0,0),T);
+    S=Math.max(S-(parseFloat((document.getElementById('sauce_left_spicy')||{}).value)||0),0);
     if(!(S>0)) return;
     var g=Math.round(S*200);
-    var bags=Math.floor(g/1000), rem=g-bags*1000;
+    var bags=Math.floor(g/300), rem=g-bags*300;
     var main = bags>0 ? (bags+'包'+(rem>0 ? '+'+rem.toLocaleString()+' g' : '')) : (g.toLocaleString()+' g');
     var d=document.createElement('div'); d.className='daily-chip'; d.setAttribute('data-spicy-chip','1');
-    d.innerHTML='<div class="chip-label">🌶️ 辣椒粉</div><div class="chip-value">'+main+'</div><div style="font-size:10px;color:var(--ink3);margin-top:1px">'+g.toLocaleString()+' g（'+S+'鍋×200g，1包=1000g）</div>';
+    d.innerHTML='<div class="chip-label">🌶️ 辣椒粉</div><div class="chip-value">'+main+'</div><div style="font-size:10px;color:var(--ink3);margin-top:1px">'+g.toLocaleString()+' g（'+S+'鍋×200g，1包=300g）</div>';
     c.appendChild(d);
   }
   var _origSauce=window.recalcGlegSauce;
@@ -22489,7 +22494,7 @@ function debugFixNow() {
         } else { note.style.display=''; nb.style.display='none'; }
       }
       var sm=document.getElementById('spicy-summary');
-      if(sm) sm.textContent = S>0 ? ('原味 '+(Math.round((T-S)*100)/100)+' 鍋　🌶️ 辣味 '+S+' 鍋（共 '+T+' 鍋）') : '';
+      if(sm) sm.textContent = (S>0 ? ('原味 '+(Math.round((T-S)*100)/100)+' 鍋　🌶️ 辣味 '+S+' 鍋（共 '+T+' 鍋）') : '') + (function(){ var a=parseFloat((document.getElementById('sauce_left_orig')||{}).value)||0, b=parseFloat((document.getElementById('sauce_left_spicy')||{}).value)||0; return (a>0||b>0) ? ('\n已扣除剩餘醬：原味 '+a+' 盆、辣味 '+b+' 盆') : ''; })(); sm.style.whiteSpace='pre-line';
     }catch(e){}
   };
   function go(){
@@ -22505,6 +22510,11 @@ function debugFixNow() {
       var d=document.createElement('div'); d.style.cssText='display:flex;align-items:center;gap:8px';
       d.innerHTML='<label style="font-size:13px;color:var(--ink2);font-weight:700">辣味：</label><input type="number" id="spicy_pots" class="input-number-big" value="0" min="0" step="0.5" oninput="soloRecalc()"><span style="font-size:13px;color:var(--ink3)">鍋</span>';
       row.appendChild(d);
+      [['sauce_left_orig','原味G腿醬剩：','Sốt vị thường còn lại:'],['sauce_left_spicy','辣味G腿醬剩：','Sốt cay còn lại:']].forEach(function(x){
+        var e=document.createElement('div'); e.style.cssText='display:flex;align-items:center;gap:8px';
+        e.innerHTML='<label style="font-size:13px;color:var(--ink2);font-weight:700">'+x[2]+'（'+x[1]+'）</label><input type="number" id="'+x[0]+'" class="input-number-big" value="0" min="0" step="0.5" oninput="soloRecalc()"><span style="font-size:13px;color:var(--ink3)">chậu（盆）</span>';
+        row.appendChild(e);
+      });
       var sm=document.createElement('div'); sm.id='spicy-summary'; sm.style.cssText='width:100%;font-size:13px;font-weight:700;color:var(--red)';
       row.appendChild(sm);
       row.style.margin='0 0 14px 0';
@@ -22521,7 +22531,7 @@ function debugFixNow() {
       function nav(text,v){ var b=document.createElement('button'); b.type='button'; b.className='solo-nav'; b.textContent=text; b.onclick=function(){ if(v!=='home'&&v!=='input') soloRecalc(); view(v); }; return b; }
       var form=document.createElement('div'); form.id='make-form';
       form.innerHTML='<div class="mf-title">Nhập số nồi sản xuất<br>（輸入生產鍋數）</div>';
-      ['sauce_pots','sauce_times','q_gleg_powder_left','spicy_pots'].forEach(function(id){ var el=document.getElementById(id); if(el){ el.parentNode.classList.add('mf-row'); form.appendChild(el.parentNode); } });
+      ['sauce_pots','spicy_pots','sauce_times','q_gleg_powder_left','sauce_left_orig','sauce_left_spicy'].forEach(function(id){ var el=document.getElementById(id); if(el){ el.parentNode.classList.add('mf-row'); form.appendChild(el.parentNode); } });
       row.insertBefore(form,row.firstChild);
       function card(no,icon,title,sub,v){ var b=nav('',v); b.className='menu-card'; b.innerHTML='<span class="mc-no">'+no+'</span><span class="mc-icon">'+icon+'</span><span class="mc-body"><span class="mc-pill">'+title+'</span><span class="mc-sub">'+sub+'</span></span>'; return b; }
       row.appendChild(card('01','📝','Nhập số nồi sản xuất','（輸入生產鍋數）','input'));
