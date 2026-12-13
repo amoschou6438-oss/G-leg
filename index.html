@@ -458,6 +458,7 @@ function cardHtml(d){
 }
 function view(v){
   document.body.setAttribute('data-view', v);
+  if (v !== 'home') cancelAnimationFrame(jellyRaf);
   document.querySelectorAll('#solo-bar .bar-btn').forEach(function(t){
     t.classList.toggle('bar-on', t.getAttribute('data-v') === v);
   });
@@ -471,6 +472,41 @@ function view(v){
 }
 var homeTimer = null, dockSel = null;
 /* 液滴彈跳：圖案從功能鈕鼓出、拉斷成圓球，再落回去融合 */
+/* 直條果凍振動：跟液滴同一條時間軸，彈出時縮短變粗，落回時拉長，再衰減抖動 */
+var jellyRaf = 0;
+var JELLY = [[0,0],[130,-.03],[300,-.085],[520,-.12],[700,-.07],[850,.03],[960,.085],[1050,.06],[1150,.05]];
+function jellyAt(t){
+  if (t >= 1150) {
+    var u = t - 1150;
+    return .05 * Math.exp(-u / 300) * Math.cos(u / 380 * 2 * Math.PI);
+  }
+  for (var i = 1; i < JELLY.length; i++) if (t <= JELLY[i][0]) {
+    var a = JELLY[i-1], b = JELLY[i], k = (t - a[0]) / (b[0] - a[0]);
+    k = k * k * (3 - 2 * k);
+    return a[1] + (b[1] - a[1]) * k;
+  }
+  return 0;
+}
+function jellyReset(dock){
+  dock.style.transform = '';
+  dock.querySelectorAll('.dk').forEach(function(x){ x.style.scale = ''; });
+}
+function dockJelly(dock){
+  cancelAnimationFrame(jellyRaf);
+  var j0 = performance.now();
+  (function step(){
+    var t = performance.now() - j0;
+    if (t > 2500) { jellyReset(dock); return; }
+    var d = jellyAt(t);
+    var sy = 1 + d;
+    dock.style.transform = 'scaleY(' + sy.toFixed(4) + ')';
+    /* 圖示反向縮放，保持原本大小 */
+    var inv = '1 ' + (1 / sy).toFixed(4);
+    var ks = dock.querySelectorAll('.dk');
+    for (var i = 0; i < ks.length; i++) ks[i].style.scale = inv;
+    jellyRaf = requestAnimationFrame(step);
+  })();
+}
 var gooStop = null;
 function gooPop(btn, dir){
   if (gooStop) gooStop();
@@ -494,6 +530,7 @@ function gooPop(btn, dir){
   var fill = side ? 'url(#goo-g)' : '#c9a862';
   var g = mk('g', {filter:'url(#goo-f)', fill:fill}, svg);
   var base = mk('rect', {rx:12}, g), bump = mk('circle', {r:0}, g), drop = mk('circle', {r:0}, g);
+  if (side) dockJelly(btn.parentNode);
   var ic = side ? btn : btn.querySelector('.bar-icon');
   var txt = mk('text', {'text-anchor':'middle', 'dominant-baseline':'central', 'font-size': side ? 30 : 34}, svg);
   txt.textContent = ic.textContent;
@@ -568,6 +605,7 @@ function playHome(){
   if (!dock) return;
   clearTimeout(homeTimer);
   if (gooStop) gooStop();
+  cancelAnimationFrame(jellyRaf); jellyReset(dock);
   dock.classList.add('nt'); dock.classList.remove('open','ready');
   st.classList.remove('slid','has-sel'); dockSel = null;
   dock.querySelectorAll('.dk').forEach(function(x){ x.classList.remove('sel','near','go'); x.style.transitionDelay = '0s'; });
