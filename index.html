@@ -94,6 +94,11 @@ body:not([data-view="home"]) #save-status{bottom:calc(168px + env(safe-area-inse
 .dock-label .dl-pill{display:block;margin-top:8px;padding:6px 12px;border-radius:14px;border:1px solid #6d6a45;background:#35443a;font-size:14px;font-weight:700;line-height:1.35}
 .dock-label .dl-sub{display:block;margin-top:6px;font-size:13px;font-weight:700;color:#93a8a2}
 .dock-label .dl-hint{display:block;margin-top:8px;font-size:12px;color:var(--gold)}
+/* 液滴彈跳 */
+#goo-svg{position:fixed;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:10000}
+.dock.open .dk.popped{opacity:0;transition:none}
+.bar-btn.popped .bar-icon{visibility:hidden}
+.dock-label.popping{opacity:0!important}
 @media (max-width:430px){#solo-bar{gap:6px}.chip{flex-basis:44%}}
 </style>
 </head>
@@ -459,8 +464,86 @@ function view(v){
   if (v !== 'home' && v !== 'input') soloRecalc();
   window.scrollTo(0, 0);
   if (v === 'home') playHome();
+  else {
+    var on = document.querySelector('#solo-bar .bar-btn.bar-on');
+    if (on) gooPop(on, 'up'); else if (gooStop) gooStop();
+  }
 }
 var homeTimer = null, dockSel = null;
+/* 液滴彈跳：圖案從功能鈕鼓出、拉斷成圓球，再落回去融合 */
+var gooStop = null;
+function gooPop(btn, dir){
+  if (gooStop) gooStop();
+  var NS = 'http://www.w3.org/2000/svg', side = dir === 'right';
+  function mk(tag, attrs, parent){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    parent.appendChild(e); return e;
+  }
+  var svg = mk('svg', {id:'goo-svg', 'aria-hidden':'true'}, document.body);
+  var defs = mk('defs', {}, svg);
+  if (side) {
+    /* 與膠囊相同的漸層，接合處看不出色差 */
+    var dr = btn.parentNode.getBoundingClientRect();
+    var lg = mk('linearGradient', {id:'goo-g', gradientUnits:'userSpaceOnUse', x1:0, x2:0, y1:dr.top, y2:dr.bottom}, defs);
+    mk('stop', {offset:'0', 'stop-color':'#32504a'}, lg); mk('stop', {offset:'.7', 'stop-color':'#213532'}, lg);
+  }
+  var f = mk('filter', {id:'goo-f', x:'-20%', y:'-20%', width:'140%', height:'140%', 'color-interpolation-filters':'sRGB'}, defs);
+  mk('feGaussianBlur', {'in':'SourceGraphic', stdDeviation:'7', result:'b'}, f);
+  mk('feColorMatrix', {'in':'b', type:'matrix', values:'1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10'}, f);
+  var fill = side ? 'url(#goo-g)' : '#c9a862';
+  var g = mk('g', {filter:'url(#goo-f)', fill:fill}, svg);
+  var base = mk('rect', {rx:12}, g), bump = mk('circle', {r:0}, g), drop = mk('circle', {r:0}, g);
+  var ic = side ? btn : btn.querySelector('.bar-icon');
+  var txt = mk('text', {'text-anchor':'middle', 'dominant-baseline':'central', 'font-size': side ? 30 : 34}, svg);
+  txt.textContent = ic.textContent;
+  var lb = side ? document.getElementById('dock-label') : null;
+  btn.classList.add('popped'); if (lb) lb.classList.add('popping');
+  /* [時間ms, 離邊緣距離] */
+  var R = side ? 27 : 26, K = [[0,-30],[130,6],[260,40],[380,66],[520,74],[680,60],[820,14],[920,-22],[1000,-30]];
+  var BUMP = [[0,0],[120,20],[330,15],[470,0],[730,0],[860,21],[960,8],[1040,19],[1150,0]];
+  function at(T, t){
+    for (var i = 1; i < T.length; i++) if (t <= T[i][0]) {
+      var a = T[i-1], b = T[i], u = (t - a[0]) / (b[0] - a[0]);
+      u = u * u * (3 - 2 * u);
+      return a[1] + (b[1] - a[1]) * u;
+    }
+    return T[T.length-1][1];
+  }
+  var t0 = null, raf = 0;
+  gooStop = function(){
+    cancelAnimationFrame(raf); svg.remove(); gooStop = null;
+    btn.classList.remove('popped'); if (lb) lb.classList.remove('popping');
+  };
+  function frame(){
+    var now = performance.now();
+    if (t0 === null) t0 = now;
+    var t = now - t0;
+    if (t > 1150) { gooStop(); return; }
+    var br = btn.getBoundingClientRect(), cx = br.left + br.width / 2, cy = br.top + br.height / 2;
+    var d = at(K, t), h = at(BUMP, t), x, y, edge;
+    if (side) {
+      edge = btn.parentNode.getBoundingClientRect().right;
+      x = edge + d; y = cy;
+      base.setAttribute('x', edge - 24); base.setAttribute('y', cy - 34); base.setAttribute('width', 24); base.setAttribute('height', 68);
+      bump.setAttribute('cx', edge - 18 + h * .55); bump.setAttribute('cy', cy);
+    } else {
+      edge = br.top;
+      x = cx; y = edge - d;
+      base.setAttribute('x', br.left + 2); base.setAttribute('y', edge); base.setAttribute('width', br.width - 4); base.setAttribute('height', 24);
+      bump.setAttribute('cx', cx); bump.setAttribute('cy', edge + 18 - h * .55);
+    }
+    bump.setAttribute('r', h);
+    drop.setAttribute('cx', x); drop.setAttribute('cy', y); drop.setAttribute('r', t < 940 ? R : Math.max(0, R * (1 - (t - 940) / 120)));
+    /* 圖案跟著液滴走，起點與終點都在原本位置 */
+    var m = Math.min(1, t / 220, Math.max(0, (1150 - t) / 230));
+    var ir = ic === btn ? br : ic.getBoundingClientRect();
+    var ix = ir.left + ir.width / 2, iy = ir.top + ir.height / 2;
+    txt.setAttribute('x', ix + (x - ix) * m); txt.setAttribute('y', iy + (y - iy) * m);
+    raf = requestAnimationFrame(frame);
+  }
+  frame();
+}
 function dockSelect(k){
   var st = document.getElementById('dock-stage'), dock = document.getElementById('dock');
   var btns = dock.querySelectorAll('.dk'), idx = -1;
@@ -478,11 +561,13 @@ function dockSelect(k){
   var sr = st.getBoundingClientRect(), br = btns[idx].getBoundingClientRect();
   var top = br.top + br.height / 2 - sr.top - lb.offsetHeight / 2;
   lb.style.top = Math.max(0, Math.min(top, st.offsetHeight - lb.offsetHeight)) + 'px';
+  gooPop(btns[idx], 'right');
 }
 function playHome(){
   var st = document.getElementById('dock-stage'), dock = document.getElementById('dock');
   if (!dock) return;
   clearTimeout(homeTimer);
+  if (gooStop) gooStop();
   dock.classList.add('nt'); dock.classList.remove('open','ready');
   st.classList.remove('slid','has-sel'); dockSel = null;
   dock.querySelectorAll('.dk').forEach(function(x){ x.classList.remove('sel','near','go'); x.style.transitionDelay = '0s'; });
@@ -511,6 +596,7 @@ function buildUI(){
     b.addEventListener('click', function(){
       if (!dockEl.classList.contains('open') || b.classList.contains('go')) return;
       if (dockSel !== k) { dockSelect(k); return; }
+      if (gooStop) gooStop();
       b.classList.add('go');
       setTimeout(function(){ view(k); }, 260);
     });
