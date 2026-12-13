@@ -74,9 +74,10 @@ body:not([data-view="home"]) #solo-bar{display:flex}
 #save-status{position:fixed;left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:10000;pointer-events:none;background:rgba(26,18,8,.85);color:#e8c56a;font-size:11px;line-height:1;padding:6px 9px;border-radius:999px;opacity:.55;transition:opacity .3s}
 body:not([data-view="home"]) #save-status{bottom:calc(168px + env(safe-area-inset-bottom,0px))}
 
-#view-home{overflow:hidden;padding:6px 4px 14px}
-#view-home .menu-card{transform-origin:center bottom;opacity:0;transform:translateY(70px) scale(.82,.18);transition:transform .55s cubic-bezier(.22,1.2,.36,1),opacity .35s ease,filter .3s ease,box-shadow .3s ease;will-change:transform}
-#view-home.open .menu-card{opacity:1;transform:none}
+#view-home{padding:10px 4px 14px}
+#view-home .menu-card{transform-origin:center bottom;opacity:1;transform:translateY(var(--dy,0px)) scale(.55,.3);transition:transform .8s cubic-bezier(.22,1.15,.36,1),filter .3s ease,box-shadow .3s ease;will-change:transform}
+#view-home.nt .menu-card{transition:none!important}
+#view-home.open .menu-card{transform:none}
 #view-home.open .menu-card:active{transform:scale(1.04)}
 #view-home.picking .menu-card{opacity:.35;filter:saturate(.6);transform:scale(.96)}
 #view-home.picking .menu-card.pick{opacity:1;filter:none;transform:scale(1.1);position:relative;z-index:2;box-shadow:0 10px 26px rgba(33,53,50,.45);transition-duration:.3s}
@@ -451,14 +452,23 @@ var homeTimer = null;
 function playHome(){
   var h = document.getElementById('view-home');
   var cards = h.querySelectorAll('.menu-card');
-  h.classList.remove('open','picking');
-  cards.forEach(function(c){ c.classList.remove('pick'); c.style.transitionDelay = '0s'; });
-  void h.offsetWidth;
-  var n = cards.length;
-  cards.forEach(function(c, i){ c.style.transitionDelay = ((n - 1 - i) * 0.12 + 0.15) + 's'; });
-  requestAnimationFrame(function(){ requestAnimationFrame(function(){ h.classList.add('open'); }); });
   clearTimeout(homeTimer);
-  homeTimer = setTimeout(function(){ cards.forEach(function(c){ c.style.transitionDelay = '0s'; }); }, 1500);
+  h.classList.add('nt'); h.classList.remove('open','picking');
+  var n = cards.length; if (!n) return;
+  var base = cards[n-1].offsetTop;
+  cards.forEach(function(c, i){
+    c.classList.remove('pick');
+    c.style.transitionDelay = '0s';
+    c.style.setProperty('--dy', (base - c.offsetTop - (n-1-i) * 5) + 'px');
+    c.style.zIndex = i;
+  });
+  void h.offsetWidth;
+  h.classList.remove('nt');
+  cards.forEach(function(c, i){ c.style.transitionDelay = ((n - 1 - i) * 0.14) + 's'; });
+  homeTimer = setTimeout(function(){
+    h.classList.add('open');
+    homeTimer = setTimeout(function(){ cards.forEach(function(c){ c.style.transitionDelay = '0s'; c.style.zIndex = ''; }); }, 1800);
+  }, 900);
 }
 function buildUI(){
   var home = document.getElementById('view-home');
