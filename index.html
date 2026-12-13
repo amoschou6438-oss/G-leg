@@ -77,7 +77,7 @@ body:not([data-view="home"]) #save-status{bottom:calc(168px + env(safe-area-inse
 #view-home{padding:0}
 .dock-stage{position:relative;height:400px;margin-top:14px}
 .dock-wrap{position:absolute;left:50%;bottom:0;width:88px;margin-left:-44px;transition:transform .55s cubic-bezier(.22,1.1,.36,1)}
-.dock-stage.has-sel .dock-wrap{transform:translateX(-130px)}
+.dock-stage.slid .dock-wrap,.dock-stage.has-sel .dock-wrap{transform:translateX(-130px)}
 .dock{position:relative;width:88px;height:68px;border-radius:44px;background:linear-gradient(180deg,#32504a,#213532 70%);border:1.5px solid var(--teal-b);box-shadow:0 14px 30px rgba(33,53,50,.4),inset 0 1px 0 rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;transition:height .95s cubic-bezier(.22,1.08,.36,1)}
 .dock.open{height:380px}
 .dock-dot{position:absolute;left:50%;bottom:22px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px rgba(201,168,98,.8);transition:opacity .4s ease,transform .6s ease}
@@ -465,6 +465,8 @@ function dockSelect(k){
   var st = document.getElementById('dock-stage'), dock = document.getElementById('dock');
   var btns = dock.querySelectorAll('.dk'), idx = -1;
   btns.forEach(function(x, i){ if (x.getAttribute('data-k') === k) idx = i; });
+  clearTimeout(homeTimer);
+  btns.forEach(function(x){ x.style.transitionDelay = '0s'; });
   dockSel = k;
   btns.forEach(function(x, i){
     x.classList.toggle('sel', i === idx);
@@ -482,7 +484,7 @@ function playHome(){
   if (!dock) return;
   clearTimeout(homeTimer);
   dock.classList.add('nt'); dock.classList.remove('open','ready');
-  st.classList.remove('has-sel'); dockSel = null;
+  st.classList.remove('slid','has-sel'); dockSel = null;
   dock.querySelectorAll('.dk').forEach(function(x){ x.classList.remove('sel','near','go'); x.style.transitionDelay = '0s'; });
   void dock.offsetWidth;
   dock.classList.remove('nt');
@@ -490,7 +492,11 @@ function playHome(){
   dock.querySelectorAll('.dk').forEach(function(x, i){ x.style.transitionDelay = (0.25 + (n - 1 - i) * 0.13) + 's'; });
   homeTimer = setTimeout(function(){
     dock.classList.add('open');
-    homeTimer = setTimeout(function(){ dock.querySelectorAll('.dk').forEach(function(x){ x.style.transitionDelay = '0s'; }); }, 1800);
+    homeTimer = setTimeout(function(){
+      dock.querySelectorAll('.dk').forEach(function(x){ x.style.transitionDelay = '0s'; });
+      st.classList.add('slid');
+      homeTimer = setTimeout(function(){ dockSelect(Object.keys(PAGES)[0]); }, 600);
+    }, 1400);
   }, 500);
 }
 function buildUI(){
