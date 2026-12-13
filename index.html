@@ -74,14 +74,26 @@ body:not([data-view="home"]) #solo-bar{display:flex}
 #save-status{position:fixed;left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:10000;pointer-events:none;background:rgba(26,18,8,.85);color:#e8c56a;font-size:11px;line-height:1;padding:6px 9px;border-radius:999px;opacity:.55;transition:opacity .3s}
 body:not([data-view="home"]) #save-status{bottom:calc(168px + env(safe-area-inset-bottom,0px))}
 
-#view-home{padding:10px 4px 14px}
-#view-home .menu-card{transform-origin:center bottom;opacity:1;transform:translateY(var(--dy,0px)) scale(.55,.3);transition:transform .8s cubic-bezier(.22,1.15,.36,1),filter .3s ease,box-shadow .3s ease;will-change:transform}
-#view-home.nt .menu-card{transition:none!important}
-#view-home.open .menu-card{transform:none}
-#view-home.open .menu-card:active{transform:scale(1.04)}
-#view-home.picking .menu-card{opacity:.35;filter:saturate(.6);transform:scale(.96)}
-#view-home.picking .menu-card.pick{opacity:1;filter:none;transform:scale(1.1);position:relative;z-index:2;box-shadow:0 10px 26px rgba(33,53,50,.45);transition-duration:.3s}
-@media (prefers-reduced-motion:reduce){#view-home .menu-card{transition:none;transform:none;opacity:1}}
+#view-home{padding:0}
+.dock-stage{position:relative;height:400px;margin-top:14px}
+.dock-wrap{position:absolute;left:50%;bottom:0;width:88px;margin-left:-44px;transition:transform .55s cubic-bezier(.22,1.1,.36,1)}
+.dock-stage.has-sel .dock-wrap{transform:translateX(-130px)}
+.dock{position:relative;width:88px;height:68px;border-radius:44px;background:linear-gradient(180deg,#32504a,#213532 70%);border:1.5px solid var(--teal-b);box-shadow:0 14px 30px rgba(33,53,50,.4),inset 0 1px 0 rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;transition:height .95s cubic-bezier(.22,1.08,.36,1)}
+.dock.open{height:380px}
+.dock-dot{position:absolute;left:50%;bottom:22px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px rgba(201,168,98,.8);transition:opacity .4s ease,transform .6s ease}
+.dock.open .dock-dot{opacity:0;transform:scale(.3)}
+.dk{width:58px;height:58px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.09);font-size:30px;line-height:1;cursor:pointer;opacity:0;transform:scale(.3);transition:transform .38s cubic-bezier(.3,1.6,.5,1),background-color .3s ease,box-shadow .3s ease,opacity .4s ease}
+.dock.open .dk{opacity:1;transform:scale(1)}
+.dock.open .dk.near{transform:scale(1.14)}
+.dock.open .dk.sel{transform:scale(1.42);background:var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.45);position:relative;z-index:2}
+.dock.open .dk.go{transform:scale(1.7)}
+.dock.nt,.dock.nt .dk,.dock.nt .dock-dot{transition:none!important}
+.dock-label{position:absolute;left:122px;right:6px;top:0;opacity:0;pointer-events:none;transform:translateX(-14px);transition:opacity .3s ease,transform .35s ease,top .3s ease;background:var(--teal);border:1.5px solid var(--teal-b);border-radius:18px;padding:12px 14px;color:#f1e9d6}
+.dock-stage.has-sel .dock-label{opacity:1;transform:none}
+.dock-label .dl-no{font-size:26px;font-weight:800;color:var(--gold);line-height:1}
+.dock-label .dl-pill{display:block;margin-top:8px;padding:6px 12px;border-radius:14px;border:1px solid #6d6a45;background:#35443a;font-size:14px;font-weight:700;line-height:1.35}
+.dock-label .dl-sub{display:block;margin-top:6px;font-size:13px;font-weight:700;color:#93a8a2}
+.dock-label .dl-hint{display:block;margin-top:8px;font-size:12px;color:var(--gold)}
 @media (max-width:430px){#solo-bar{gap:6px}.chip{flex-basis:44%}}
 </style>
 </head>
@@ -448,40 +460,55 @@ function view(v){
   window.scrollTo(0, 0);
   if (v === 'home') playHome();
 }
-var homeTimer = null;
-function playHome(){
-  var h = document.getElementById('view-home');
-  var cards = h.querySelectorAll('.menu-card');
-  clearTimeout(homeTimer);
-  h.classList.add('nt'); h.classList.remove('open','picking');
-  var n = cards.length; if (!n) return;
-  var base = cards[n-1].offsetTop;
-  cards.forEach(function(c, i){
-    c.classList.remove('pick');
-    c.style.transitionDelay = '0s';
-    c.style.setProperty('--dy', (base - c.offsetTop - (n-1-i) * 5) + 'px');
-    c.style.zIndex = i;
+var homeTimer = null, dockSel = null;
+function dockSelect(k){
+  var st = document.getElementById('dock-stage'), dock = document.getElementById('dock');
+  var btns = dock.querySelectorAll('.dk'), idx = -1;
+  btns.forEach(function(x, i){ if (x.getAttribute('data-k') === k) idx = i; });
+  dockSel = k;
+  btns.forEach(function(x, i){
+    x.classList.toggle('sel', i === idx);
+    x.classList.toggle('near', Math.abs(i - idx) === 1);
   });
-  void h.offsetWidth;
-  h.classList.remove('nt');
-  cards.forEach(function(c, i){ c.style.transitionDelay = ((n - 1 - i) * 0.14) + 's'; });
+  var d = PAGES[k], lb = document.getElementById('dock-label');
+  lb.innerHTML = '<div class="dl-no">' + d[0] + '</div><span class="dl-pill">' + d[2] + '</span><span class="dl-sub">' + d[3] + '</span><span class="dl-hint">▶ Chạm lần nữa để vào（再點一下進入）</span>';
+  st.classList.add('has-sel');
+  var sr = st.getBoundingClientRect(), br = btns[idx].getBoundingClientRect();
+  var top = br.top + br.height / 2 - sr.top - lb.offsetHeight / 2;
+  lb.style.top = Math.max(0, Math.min(top, st.offsetHeight - lb.offsetHeight)) + 'px';
+}
+function playHome(){
+  var st = document.getElementById('dock-stage'), dock = document.getElementById('dock');
+  if (!dock) return;
+  clearTimeout(homeTimer);
+  dock.classList.add('nt'); dock.classList.remove('open','ready');
+  st.classList.remove('has-sel'); dockSel = null;
+  dock.querySelectorAll('.dk').forEach(function(x){ x.classList.remove('sel','near','go'); x.style.transitionDelay = '0s'; });
+  void dock.offsetWidth;
+  dock.classList.remove('nt');
+  var n = dock.querySelectorAll('.dk').length;
+  dock.querySelectorAll('.dk').forEach(function(x, i){ x.style.transitionDelay = (0.25 + (n - 1 - i) * 0.13) + 's'; });
   homeTimer = setTimeout(function(){
-    h.classList.add('open');
-    homeTimer = setTimeout(function(){ cards.forEach(function(c){ c.style.transitionDelay = '0s'; c.style.zIndex = ''; }); }, 1800);
-  }, 900);
+    dock.classList.add('open');
+    homeTimer = setTimeout(function(){ dock.querySelectorAll('.dk').forEach(function(x){ x.style.transitionDelay = '0s'; }); }, 1800);
+  }, 500);
 }
 function buildUI(){
   var home = document.getElementById('view-home');
-  Object.keys(PAGES).forEach(function(k, idx){
+  home.innerHTML = '<div class="dock-stage" id="dock-stage"><div class="dock-wrap"><div class="dock" id="dock"><span class="dock-dot"></span></div></div><div class="dock-label" id="dock-label"></div></div>';
+  var dockEl = document.getElementById('dock');
+  Object.keys(PAGES).forEach(function(k){
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'menu-card' + (idx === 0 ? ' first' : '');
-    b.innerHTML = cardHtml(PAGES[k]);
+    b.type = 'button'; b.className = 'dk'; b.setAttribute('data-k', k);
+    b.setAttribute('aria-label', PAGES[k][3]);
+    b.textContent = PAGES[k][1];
     b.addEventListener('click', function(){
-      if (home.classList.contains('picking')) return;
-      b.classList.add('pick'); home.classList.add('picking');
-      setTimeout(function(){ view(k); }, 380);
+      if (!dockEl.classList.contains('open') || b.classList.contains('go')) return;
+      if (dockSel !== k) { dockSelect(k); return; }
+      b.classList.add('go');
+      setTimeout(function(){ view(k); }, 260);
     });
-    home.appendChild(b);
+    dockEl.appendChild(b);
     var head = document.querySelector('[data-head="' + k + '"]');
     if (head) head.innerHTML = cardHtml(PAGES[k]);
   });
