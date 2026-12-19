@@ -592,6 +592,7 @@ function restore(){
     var store = {};
     try { store = JSON.parse(localStorage.getItem('autoin_v1') || '{}') || {}; } catch(e) {}
     ALL_IDS.forEach(function(i){
+      if (i === 'sauce_pots' || i === 'sauce_times') return; /* 總鍋數、天數：每次開啟固定從 0 開始 */
       if (store[i] !== undefined && store[i] !== '') document.getElementById(i).value = store[i];
     });
     var o = JSON.parse(localStorage.getItem(SOLO_KEY) || '{}');
