@@ -286,9 +286,9 @@ header{box-shadow:6px 7px 18px rgba(1,53,101,.28)}
     <div class="menu-card head-card first" data-head="input"></div>
     <div id="make-form">
       <div class="mf-title">Nhập số nồi sản xuất<br>（輸入生產鍋數）</div>
-      <div class="mf-row"><label for="sauce_pots">Tổng số nồi đùi gà chay<br>（G腿總鍋數）</label><input type="number" inputmode="decimal" id="sauce_pots" value="26" min="1"><span class="unit">nồi（鍋）</span></div>
+      <div class="mf-row"><label for="sauce_pots">Tổng số nồi đùi gà chay<br>（G腿總鍋數）</label><input type="number" inputmode="decimal" id="sauce_pots" value="0" min="0"><span class="unit">nồi（鍋）</span></div>
       <div class="mf-row"><label for="spicy_pots">Đùi gà chay vị cay<br>（辣味G腿）</label><input type="number" inputmode="decimal" id="spicy_pots" value="0" min="0" step="0.5"><span class="unit">nồi（鍋）</span></div>
-      <div class="mf-row"><label for="sauce_times">Số ngày làm đùi gà chay<br>（做G腿的天數）</label><input type="number" inputmode="decimal" id="sauce_times" value="2" min="1"><span class="unit">ngày（天）</span></div>
+      <div class="mf-row"><label for="sauce_times">Số ngày làm đùi gà chay<br>（做G腿的天數）</label><input type="number" inputmode="decimal" id="sauce_times" value="0" min="0"><span class="unit">ngày（天）</span></div>
       <div class="mf-row"><label for="q_gleg_powder_left">Bột trộn còn lại<br>（剩餘拌粉）</label><input type="number" inputmode="decimal" id="q_gleg_powder_left" value="0" min="0" step="0.1"><span class="unit">kg</span></div>
       <div class="mf-row"><label for="sauce_left_orig">Sốt vị thường còn lại<br>（原味G腿醬剩）</label><input type="number" inputmode="decimal" id="sauce_left_orig" value="0" min="0" step="0.5"><span class="unit">chậu（盆）</span></div>
       <div class="mf-row"><label for="sauce_left_spicy">Sốt cay còn lại<br>（辣味G腿醬剩）</label><input type="number" inputmode="decimal" id="sauce_left_spicy" value="0" min="0" step="0.5"><span class="unit">chậu（盆）</span></div>
@@ -434,7 +434,7 @@ var SAUCE_DATA = [
   { name:'鹽', vi:'Muối', base:1.5, saveIdx:100 }
 ];
 function recalcSauce(){
-  var pots = val('sauce_pots') || 1;
+  var pots = Math.max(val('sauce_pots'), 0);
   var leftOrig = Math.max(val('sauce_left_orig'), 0);
   var leftSpicy = Math.max(val('sauce_left_spicy'), 0);
   var ratio = Math.max(pots - leftOrig - leftSpicy, 0);
@@ -467,10 +467,10 @@ function recalcSauce(){
       redUnits(g.toLocaleString() + ' g') + '（' + S + ' nồi × 200g，1 gói = 300g）');
   }
   document.getElementById('gleg-sauce-recipe').innerHTML = html;
-  var perBasinLiang = Math.ceil(Math.round(totalLiangAll / pots * 1000) / 1000);
+  var perBasinLiang = pots > 0 ? Math.ceil(Math.round(totalLiangAll / pots * 1000) / 1000) : 0;
   var j = Math.floor(perBasinLiang / 16), r = perBasinLiang % 16;
   var perBasinStr = j > 0 ? j + '斤' + (r > 0 ? r + '兩' : '') : r + '兩';
-  document.getElementById('gleg-sauce-per-basin').textContent = viUnit(perBasinStr);
+  document.getElementById('gleg-sauce-per-basin').textContent = pots > 0 ? viUnit(perBasinStr) : '—';
   return perBasinLiang;
 }
 
