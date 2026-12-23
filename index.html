@@ -328,7 +328,6 @@ header{box-shadow:6px 7px 18px rgba(1,53,101,.28)}
         <label class="chip add-chip"><div class="chip-label">Bột bắp (<span class="unit-red">kg</span>)<span class="zh">（玉米粉(<span class="unit-red">kg</span>)）</span></div><input type="number" inputmode="decimal" min="0" step="any" value="0" data-add="corn"></label>
         <label class="chip add-chip"><div class="chip-label">Bột chiên giòn vị phô mai (<span class="unit-red">g</span>)<span class="zh">（起司脆酥粉(<span class="unit-red">g</span>)）</span></div><input type="number" inputmode="decimal" min="0" step="any" value="0" data-add="crisp"></label>
         <label class="chip add-chip"><div class="chip-label">Bột chiên giòn WD-L006 (<span class="unit-red">g</span>)<span class="zh">（酥脆粉WD-L006(<span class="unit-red">g</span>)）</span></div><input type="number" inputmode="decimal" min="0" step="any" value="0" data-add="crisp2"></label>
-        <label class="chip add-chip wide"><div class="chip-label">Tổng bột áo (<span class="unit-red">g</span>)<span class="zh">（沾粉總重(<span class="unit-red">g</span>)）</span></div><input type="number" inputmode="decimal" min="0" step="any" value="0" data-add="total"></label>
       </fieldset>
       <div class="notice">Nhập 1 mục, các mục khác tự tính theo tỷ lệ<br>（輸入任一項，其他項目依沾粉比例自動計算）</div>
     </div>
@@ -520,7 +519,6 @@ function recalcPowder(){
   var battTotalG = Math.max(0, ratio * batt.total - remain.total);
   var slurryWater = round2((battTotalG / 1000 + leftKg) * 1.6);
   var stickyPowder = round2(ratio * 1.5 * 0.6);
-  var grandTotal = Math.round(coatRatio * coat.total + battTotalG + leftKg * 1000);
   function redU(t){ return t.replace(/\((kg|g)\)/g, '(<span class="unit-red">$1</span>)'); }
   function pchip(vi, zh, v){ return chip(redU(vi), redU(zh), redUnits(v), ''); }
   el.innerHTML =
@@ -529,18 +527,15 @@ function recalcPowder(){
     pchip('Bột bắp (kg)', '玉米粉(kg)', fmt(coatRatio * coat.corn, 'corn')) +
     pchip('Bột chiên giòn vị phô mai (g)', '起司脆酥粉(g)', fmt(coatRatio * coat.crisp, 'crisp')) +
     pchip('Bột chiên giòn WD-L006 (g)', '酥脆粉WD-L006(g)', fmt(coatRatio * coat.crisp2, 'crisp2')) +
-    pchip('Tổng bột áo (g)', '沾粉總重(g)', fmt(coatRatio * coat.total, 'total')) +
     '</fieldset><fieldset class="pbox batter"><legend class="pbox-title">Bột nhúng（粉漿）</legend>' +
     pchip('Bột mì (kg)', '麵粉(kg)', fmt(Math.max(0, ratio * batt.flour - remain.flour), 'flour')) +
     pchip('Bột bắp (kg)', '玉米粉(kg)', fmt(Math.max(0, ratio * batt.corn - remain.corn), 'corn')) +
     pchip('Bột chiên giòn vị phô mai (g)', '起司脆酥粉(g)', fmt(Math.max(0, ratio * batt.crisp - remain.crisp), 'crisp')) +
     pchip('Bột chiên giòn WD-L006 (g)', '酥脆粉WD-L006(g)', fmt(Math.max(0, ratio * batt.crisp2 - remain.crisp2), 'crisp2')) +
     pchip('Nước pha bột nhúng (kg)', '粉漿水(kg)', slurryWater.toFixed(1)) +
-    pchip('Tổng bột nhúng (g)', '粉漿總重(g)', fmt(battTotalG, 'total')) +
     '</fieldset><fieldset class="pbox sticky"><legend class="pbox-title">Bột kết dính（黏皮粉）</legend>' +
     pchip('Bột mì (kg)', '麵粉(kg)', String(parseFloat(stickyPowder.toFixed(2)))) +
-    '</fieldset><div class="chip-section red">★ Tổng bột áo + bột nhúng（沾粉＋粉漿 總重）</div>' +
-    pchip('Tổng bột áo + bột nhúng (g)', '沾粉＋粉漿 總重(g)', grandTotal.toLocaleString());
+    '</fieldset>';
 }
 
 /* ===== 摘要與每盆重 ===== */
@@ -819,7 +814,7 @@ function dockSelect(k){
 }
 var VI_SHORT = {input:'Nhập số nồi',sauce:'Gia vị sốt',powder:'Bột áo & bột nhúng',salt:'Muối tiêu',add:'Bổ sung bột áo'};
 var CN_SHORT = {input:'輸入生產鍋數',sauce:'G腿醬斤兩',powder:'沾粉、粉漿',salt:'胡椒鹽斤兩',add:'沾粉補充'};
-var CN_INTRO = {input:'輸入生產鍋數、做G腿天數、剩餘拌粉與剩餘醬盆數。',sauce:'計算G腿醬各項調味料斤兩與每盆重量。',powder:'計算沾粉、粉漿、黏皮粉的用量與總重。',salt:'胡椒鹽各材料的重量。',add:'輸入任一項，其他項目依比例自動換算。'};
+var CN_INTRO = {input:'輸入生產鍋數、做G腿天數、剩餘拌粉與剩餘醬盆數。',sauce:'計算G腿醬各項調味料斤兩與每盆重量。',powder:'計算沾粉、粉漿、黏皮粉的用量。',salt:'胡椒鹽各材料的重量。',add:'輸入任一項，其他項目依比例自動換算。'};
 var HOME_BG = {input:'linear-gradient(170deg,#012447,#000F24)',sauce:'linear-gradient(170deg,#013565,#011F40)',powder:'linear-gradient(170deg,#1559A6,#013565)',salt:'linear-gradient(170deg,#2A7BD0,#0B4A86)',add:'linear-gradient(170deg,#4A93E6,#1559A6)'};
 var INTRO = {
   input:['Nhập số nồi sản xuất, số ngày làm đùi gà, lượng bột trộn còn lại và số chậu sốt còn lại.'],
@@ -983,14 +978,28 @@ function buildUI(){
     soloRecalc();
   });
 }
+/* ===== 數字欄位：點入時清掉 0，離開時若沒輸入就補回 0，並去掉開頭多餘的 0 ===== */
+(function(){
+  function isNum(t){ return t && t.tagName === 'INPUT' && t.type === 'number'; }
+  document.addEventListener('focusin', function(e){
+    var t = e.target;
+    if (isNum(t) && t.value !== '' && Number(t.value) === 0) t.value = '';
+  });
+  document.addEventListener('focusout', function(e){
+    var t = e.target;
+    if (isNum(t) && t.value === '' && !t.validity.badInput) t.value = '0';
+  });
+  document.addEventListener('input', function(e){
+    var t = e.target;
+    if (isNum(t) && /^0+\d/.test(t.value)) t.value = t.value.replace(/^0+(?=\d)/, '');
+  }, true);
+})();
 /* ===== 沾粉補充：輸入任一項，其他依沾粉比例換算；一開始皆為 0，不儲存 ===== */
 (function(){
   var R = { flour:21000/29500, corn:7000/29500, crisp:1000/29500, crisp2:500/29500, total:1 };
   var G = { flour:1000, corn:1000, crisp:1, crisp2:1, total:1 };
   var list = document.querySelectorAll('[data-add]');
   list.forEach(function(inp){
-    inp.addEventListener('focus', function(){ if (inp.value === '0') inp.value = ''; });
-    inp.addEventListener('blur', function(){ if (inp.value === '') inp.value = '0'; });
     inp.addEventListener('input', function(){
       var k = inp.getAttribute('data-add');
       var total = Math.max(0, parseFloat(inp.value) || 0) * G[k] / R[k];
